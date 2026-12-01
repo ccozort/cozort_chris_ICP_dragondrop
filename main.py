@@ -23,6 +23,9 @@ from settings import *
 from sprites import *
 from utils import *
 
+
+vec = pg.math.Vector2
+
 # the game class a blueprint for the whole game...
 class Game:
     def __init__(self):
@@ -63,22 +66,22 @@ class Game:
                 print("high score is zero")
     def new(self):
         self.load_data('level1.txt')
-        self.all_sprites = pg.sprite.Group()
-        self.all_walls = pg.sprite.Group()
-        self.all_mobs = pg.sprite.Group()
-        self.all_coins = pg.sprite.Group()
-        self.all_particles = pg.sprite.Group()
-        self.all_tiles = pg.sprite.Group()
-        self.all_pews = pg.sprite.Group()
-        # instantiate player here
+        self.all_sprites = pg.sprite.LayeredUpdates()
+        self.all_walls = pg.sprite.LayeredUpdates()
+        self.all_mobs = pg.sprite.LayeredUpdates()
+        self.all_coins = pg.sprite.LayeredUpdates()
+        self.all_particles = pg.sprite.LayeredUpdates()
+        self.all_tiles = pg.sprite.LayeredUpdates()
+        self.all_pews = pg.sprite.LayeredUpdates()
+        # instantiate player sswwwwhere
         
         print(self.map.data)
         for row, tiles in enumerate(self.map.data):
             for col, tile in enumerate(tiles):
                 if tile == '1':
                     Wall(self, col, row)
-                # if tile == 'M':
-                #     Mob(self, col, row)
+                if tile == 'M':
+                    Mob(self, vec(col, row))
                 if tile == 'C':
                     Coin(self, col, row)
                 if tile == 'I':
@@ -89,6 +92,9 @@ class Game:
             for col, tile in enumerate(tiles):
                 if tile == 'P':
                     self.player = Player(self, col, row)
+
+
+        
         # pg.mixer.music.load(path.join(self.snd_dir, "background_music.ogg"))
         # pg.mixer.music.play(loops=-1)
     def run(self):
@@ -107,6 +113,10 @@ class Game:
                 if self.playing:
                     self.playing = False
                 self.running = False
+            if event.type == pg.KEYDOWN:
+                if event.key == pg.K_SPACE:
+                    print('getting key once')
+                    print(self.player.coins)
     # this block of code handles processing of changes based on input
     def update(self):
         self.all_sprites.update()

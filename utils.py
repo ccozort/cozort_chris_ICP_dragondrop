@@ -9,7 +9,13 @@ class Map:
 
         with open(filename, 'rt') as f:
             for line in f:
-                self.data.append(line.strip())
+                
+                current_line = []
+                for i in line:
+                    current_line.append(i)
+                current_line.pop(-1)
+                self.data.append(current_line)
+
         # for later use
         # self.tilewidth = len(self.data[0])
         # self.tileheight = len(self.data)
@@ -45,6 +51,7 @@ class Cooldown():
 
 def get_grid_pos(pixel_pos):
     """Converts (x, y) pixel coordinates to (col, row) grid indices."""
+    # print(int(pixel_pos[0] // TILESIZE), int(pixel_pos[1] // TILESIZE))
     return int(pixel_pos[0] // TILESIZE), int(pixel_pos[1] // TILESIZE)
 
 
@@ -60,9 +67,11 @@ def get_pixel_center(grid_pos):
 def bfs_path(grid, start, goal):
     """Returns the shortest path from start to goal as a list of (col, row) tuples."""
     if start == goal:
+        print('reached goal')
         return []
 
     queue = deque([start])
+    # print(queue)
     came_from = {
         start: None
         }
@@ -70,16 +79,21 @@ def bfs_path(grid, start, goal):
 
     while queue:
         current = queue.popleft()
-
+        # print(start)
+        # print(goal)
         if current == goal:
+            print('current = goal')
             break
 
         for dx, dy in directions:
             nx, ny = current[0] + dx, current[1] + dy
             neighbor = (nx, ny)
+            # print('neighbor')
+            # print(neighbor)
 
             # Check grid bounds, walkability, and if already visited
             if 0 <= ny < len(grid) and 0 <= nx < len(grid[0]):
+                # print(grid)
                 if grid[ny][nx] == 0 and neighbor not in came_from:
                     queue.append(neighbor)
                     came_from[neighbor] = current

@@ -39,12 +39,13 @@ def collide_with_walls(sprite, group, dir):
 
 class Player(Sprite):
     def __init__(self, game, x, y):
+        self._layer = 1
         self.groups = game.all_sprites
         Sprite.__init__(self, self.groups)
         self.game = game
         self.spritesheet = Spritesheet(path.join(self.game.img_dir, "sprite_sheet.png"))
         self.image = pg.Surface((TILESIZE, TILESIZE))
-        self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
+        self.image = self.spritesheet.get_image(0,0,TILESIZE *2, TILESIZE*2)
         self.image.set_colorkey(BLACK)
         self.rect = self.image.get_rect()
         # player motion attributes
@@ -58,6 +59,8 @@ class Player(Sprite):
         self.jumping = False
         self.moving = False
         self.coins = 0
+        self.grid = []
+
         print("player instance created")
         self.load_images()
     # gets player input
@@ -94,7 +97,7 @@ class Player(Sprite):
     def jump(self):
         pass
     def load_images(self):
-        self.idle_frames = [self.spritesheet.get_image(0,0, TILESIZE,TILESIZE), self.spritesheet.get_image(32,0, TILESIZE,TILESIZE)]
+        self.idle_frames = [self.spritesheet.get_image(0,0, TILESIZE,TILESIZE), self.spritesheet.get_image(32,0, TILESIZE*2,TILESIZE*2)]
     def animate(self):
         now = pg.time.get_ticks()
         if not self.jumping and not self.moving:
@@ -184,13 +187,14 @@ class Mob(Sprite):
         self.spritesheet = Spritesheet(path.join(self.game.img_dir, "sprite_sheet.png"))
         self.image = self.spritesheet.get_image(64,0,TILESIZE, TILESIZE)
         self.image.set_colorkey(BLACK)
-        self.rect = self.image.get_rect()
-        self.rect.x = x
-        self.rect.y = y
+        
+        # self.rect.x = x
+        # self.rect.y = y
         self.speed = MOB_SPEED
         self.vel = vec(0,0)
         # self.pos = vec(x,y) * TILESIZE
         self.pos = get_pixel_center(grid_pos)
+        self.rect = self.image.get_rect(center=self.pos)
         self.hit_rect = MOB_HIT_RECT
         self.current_frame = 0
         self.last_update = 0
@@ -227,21 +231,54 @@ class Mob(Sprite):
         if direction.length() > 0:
             direction = direction.normalize()
         self.vel = direction
+
+    def get_path(self):
+        current_player_grid = get_grid_pos(self.game.player.rect.center)
+        # print(current_player_grid)
+        current_enemy_grid = get_grid_pos(self.rect.center)
+        # print(current_enemy_grid)
+        self.path = bfs_path(self.game.map.data, current_enemy_grid, current_player_grid)
+        # print(self.path)
+
+    
+    def bfs_follow(self):
+        # print("trying to follow")
+        # print(self.path)
+        if not self.path:
+            # print('no path')
+            return
+            # Target the center of the next tile in the path
+        target_pixel = get_pixel_center(self.path[0])
+        direction = target_pixel - self.pos
+        distance = direction.length()
+
+        if distance <= self.speed:
+            # Snap to waypoint and pop it so we move to the next one
+            self.pos = target_pixel
+            self.path.pop(0)
+        else:
+            # Normalize vector and move smoothly toward waypoint
+            self.pos += direction.normalize() * self.speed
+
+        self.rect.center = (round(self.pos.x), round(self.pos.y))
     
     def update(self):
         self.animate()
-        self.follow(self.game.player)
-        bfs_path(self.game.map, self, self.game.player )
-        self.pos += self.vel * self.speed
-        self.hit_rect.centerx = self.pos.x
-        collide_with_walls(self, self.game.all_walls, 'x')
-        self.hit_rect.centery = self.pos.y
-        collide_with_walls(self, self.game.all_walls, 'y')
+        self.bfs_follow()
+        self.get_path()
+        # print(self.pos)
+        
+        # # self.follow(self.game.player)
+        # self.pos += self.vel * self.speed
         # self.hit_rect.centerx = self.pos.x
-        # collide_with_walls(self, self.game.all_mobs, 'x')
+        # collide_with_walls(self, self.game.all_walls, 'x')
         # self.hit_rect.centery = self.pos.y
-        # collide_with_walls(self, self.game.all_mobs, 'y')
-        self.rect.center = self.hit_rect.center
+        # collide_with_walls(self, self.game.all_walls, 'y')
+        # # self.hit_rect.centerx = self.pos.x
+        # # collide_with_walls(self, self.game.all_mobs, 'x')
+        # # self.hit_rect.centery = self.pos.y
+        # # collide_with_walls(self, self.game.all_mobs, 'y')
+        # self.rect.center = self.hit_rect.center
 
 class Particle(Sprite):
     def __init__(self, game, x, y):
@@ -274,6 +311,7 @@ class Particle(Sprite):
         
 class Wall(Sprite):
     def __init__(self, game, x, y):
+        self._layer = 2
         self.groups = game.all_sprites, game.all_walls
         Sprite.__init__(self, self.groups)
         self.game = game
