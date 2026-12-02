@@ -6,6 +6,7 @@ from os import path
 from math import *
 
 from random import randint
+from random import choice
 
 vec = pg.math.Vector2
 
@@ -190,7 +191,7 @@ class Mob(Sprite):
         
         # self.rect.x = x
         # self.rect.y = y
-        self.speed = MOB_SPEED
+        self.speed = 3
         self.vel = vec(0,0)
         # self.pos = vec(x,y) * TILESIZE
         self.pos = get_pixel_center(grid_pos)
@@ -233,11 +234,11 @@ class Mob(Sprite):
         self.vel = direction
 
     def get_path(self):
-        current_player_grid = get_grid_pos(self.game.player.rect.center)
+        self.current_player_grid = get_grid_pos(self.game.player.rect.center)
         # print(current_player_grid)
-        current_enemy_grid = get_grid_pos(self.rect.center)
+        self.current_mob_grid = get_grid_pos(self.rect.center)
         # print(current_enemy_grid)
-        self.path = bfs_path(self.game.map.data, current_enemy_grid, current_player_grid)
+        self.path = bfs_path(self.game.map.data, self.current_mob_grid, self.current_player_grid)
         # print(self.path)
 
     
@@ -245,10 +246,12 @@ class Mob(Sprite):
         # print("trying to follow")
         # print(self.path)
         if not self.path:
-            # print('no path')
+            print('no path')
             return
             # Target the center of the next tile in the path
         target_pixel = get_pixel_center(self.path[0])
+        print("target")
+        print(target_pixel)
         direction = target_pixel - self.pos
         distance = direction.length()
 
@@ -264,8 +267,10 @@ class Mob(Sprite):
     
     def update(self):
         self.animate()
-        self.bfs_follow()
+        
         self.get_path()
+
+        self.bfs_follow()
         # print(self.pos)
         
         # # self.follow(self.game.player)
@@ -311,12 +316,15 @@ class Particle(Sprite):
         
 class Wall(Sprite):
     def __init__(self, game, x, y):
-        self._layer = 2
         self.groups = game.all_sprites, game.all_walls
+        self._layer = 1
         Sprite.__init__(self, self.groups)
         self.game = game
         self.image = pg.Surface((TILESIZE, TILESIZE))
         self.image.fill(GREEN)
+        self.spritesheet = Spritesheet(self.game.terrain_img)
+        self.image = self.spritesheet.get_image(choice([1,2,3])*TILESIZE,0,TILESIZE, TILESIZE)
+        # self.image.set_colorkey(BLACK)
         self.rect = self.image.get_rect()
         self.vel = vec(0,0) 
         self.pos = vec(x,y) * TILESIZE
@@ -343,9 +351,9 @@ class Coin(Sprite):
         self.game = game
         self.image = pg.Surface((TILESIZE, TILESIZE))
         
-        # pg.draw.ellipse(self.image, GOLD, (TILESIZE/2, TILESIZE/2), TILESIZE/2)
+        # pg.draw.ellipse(self.image, GOLD, (TILESIZE//2, TILESIZE//2), TILESIZE//2)
         self.image.set_colorkey(BLACK)
-        # self.image.fill(GOLD)
+        self.image.fill(GOLD)
         self.rect = self.image.get_rect()
         self.vel = vec(0,0) 
         self.pos = vec(x,y) * TILESIZE

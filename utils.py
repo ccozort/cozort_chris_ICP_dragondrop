@@ -12,8 +12,12 @@ class Map:
                 
                 current_line = []
                 for i in line:
-                    current_line.append(i)
+                    if i == "0" or i == "1":
+                        current_line.append(int(i))
+                    else:
+                        current_line.append(i)
                 current_line.pop(-1)
+                # print(current_line)
                 self.data.append(current_line)
 
         # for later use
@@ -63,6 +67,8 @@ def get_pixel_center(grid_pos):
         row * TILESIZE + TILESIZE // 2
     )
 
+# prompted  to give me an example of breadth first search
+# added to utils and integrated methods into the mob class
 
 def bfs_path(grid, start, goal):
     """Returns the shortest path from start to goal as a list of (col, row) tuples."""
@@ -81,10 +87,12 @@ def bfs_path(grid, start, goal):
         current = queue.popleft()
         # print(start)
         # print(goal)
+        # print(current)
         if current == goal:
-            print('current = goal')
+            
             break
-
+        # print(current)
+        # print(goal)
         for dx, dy in directions:
             nx, ny = current[0] + dx, current[1] + dy
             neighbor = (nx, ny)
@@ -93,8 +101,12 @@ def bfs_path(grid, start, goal):
 
             # Check grid bounds, walkability, and if already visited
             if 0 <= ny < len(grid) and 0 <= nx < len(grid[0]):
+                # print(ny)
+                # print(nx)
                 # print(grid)
+                # print(grid[ny][nx])
                 if grid[ny][nx] == 0 and neighbor not in came_from:
+                    # print(neighbor)
                     queue.append(neighbor)
                     came_from[neighbor] = current
 
@@ -108,4 +120,5 @@ def bfs_path(grid, start, goal):
         path.append(curr)
         curr = came_from[curr]
     path.reverse()
+    # print(path)
     return path

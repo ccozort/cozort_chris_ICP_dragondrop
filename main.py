@@ -42,6 +42,7 @@ class Game:
         self.game_dir = path.dirname(__file__)
         self.game_save_file = path.join(self.game_dir,"highscore.txt")
         self.img_dir = path.join(self.game_dir, 'images')
+        self.terrain_img = path.join(self.img_dir, 'terrain.png')
         ################# sound handling ####################
         self.snd_dir = path.join(self.game_dir, 'sounds')
         self.pickup_snd = pg.mixer.Sound(path.join(self.snd_dir, "coin_pickup.mp3"))
@@ -64,6 +65,23 @@ class Game:
             except:
                 self.highscore = 0
                 print("high score is zero")
+    
+    def next_level(self, level):
+        self.load_data(level)
+
+        for row, tiles in enumerate(self.map.data):
+                    for col, tile in enumerate(tiles):
+                        if tile == 1:
+                            Wall(self, col, row)
+                            print(col,row)
+                        if tile == 'M':
+                            Mob(self, vec(col, row))
+                        if tile == 'C':
+                            Coin(self, col, row)
+                        if tile == 'I':
+                            f = FloorTile(self, col, row, CYAN)
+                            f.variant = "ice"
+
     def new(self):
         self.load_data('level1.txt')
         self.all_sprites = pg.sprite.LayeredUpdates()
@@ -78,8 +96,10 @@ class Game:
         print(self.map.data)
         for row, tiles in enumerate(self.map.data):
             for col, tile in enumerate(tiles):
-                if tile == '1':
+                if tile == 1:
+                    
                     Wall(self, col, row)
+                    print(col,row)
                 if tile == 'M':
                     Mob(self, vec(col, row))
                 if tile == 'C':
@@ -88,10 +108,13 @@ class Game:
                     f = FloorTile(self, col, row, CYAN)
                     f.variant = "ice"
                     
-        for row, tiles in enumerate(self.map.data):
-            for col, tile in enumerate(tiles):
-                if tile == 'P':
-                    self.player = Player(self, col, row)
+        # for row, tiles in enumerate(self.map.data):
+        #     for col, tile in enumerate(tiles):
+        #         if tile == 'P':
+        #             self.player = Player(self, col, row)
+        self.player = Player(self, 2, 2)
+        Mob(self, vec(5, 5))
+        Wall(self, 5, 5)
 
 
         
@@ -119,6 +142,9 @@ class Game:
                     print(self.player.coins)
     # this block of code handles processing of changes based on input
     def update(self):
+        if self.player.coins > 2:
+            self.player.coins = 0
+            self.next_level("level2.txt")
         self.all_sprites.update()
     # draw text on screen anywhere 
     def draw_text(self, text, size, color, x, y):
