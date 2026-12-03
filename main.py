@@ -22,6 +22,7 @@ from os import path
 from settings import *  
 from sprites import *
 from utils import *
+import sys
 
 
 vec = pg.math.Vector2
@@ -34,8 +35,6 @@ class Game:
         self.screen = pg.display.set_mode((WIDTH, HEIGHT))
         print('game class initialized')
         self.clock = pg.time.Clock()
-        self.running = True
-        self.playing = True
         self.score = 0
         self.highscore = 0
     def load_data(self, map):
@@ -121,7 +120,8 @@ class Game:
         # pg.mixer.music.load(path.join(self.snd_dir, "background_music.ogg"))
         # pg.mixer.music.play(loops=-1)
     def run(self):
-        while self.running:
+        self.playing = True
+        while self.playing:
             # sets the delta time property and runs the tick function at FPS/1000
             self.dt = self.clock.tick(FPS) / 1000
             self.events() # this gets player input
@@ -138,8 +138,7 @@ class Game:
                 self.running = False
             if event.type == pg.KEYDOWN:
                 if event.key == pg.K_SPACE:
-                    print('getting key once')
-                    print(self.player.coins)
+                    g.playing = False
     # this block of code handles processing of changes based on input
     def update(self):
         if self.player.coins > 2:
@@ -162,12 +161,44 @@ class Game:
         self.draw_text(f"Coins:{self.player.coins} ", 24, WHITE, WIDTH/2, HEIGHT/9)
         self.draw_text(f"High Score:{self.highscore} ", 24, WHITE, WIDTH/2, HEIGHT/11)
         pg.display.flip()
+    
+    def show_start_screen(self):
+        # add music for start screen here...
+        self.screen.fill(BLACK)
+        self.draw_text("THE BEST GAME EVAH!", 48, WHITE, WIDTH/2, HEIGHT/2)
+        pg.display.flip()
+        self.wait_for_key()
+
+    def show_go_screen(self):
+        self.screen.fill(BLACK)
+        self.draw_text("GAME OVER", 100, RED, WIDTH / 2, HEIGHT / 2)
+        self.draw_text("Press a key to start", 75, WHITE, WIDTH / 2, HEIGHT * 3 / 4)
+        pg.display.flip()
+        self.wait_for_key()
+
+    def wait_for_key(self):
+        pg.event.wait()
+        waiting = True
+        while waiting:
+            self.clock.tick(FPS)
+            for event in pg.event.get():
+                if event.type == pg.QUIT:
+                    waiting = False
+                    self.quit()
+                if event.type == pg.KEYUP:
+                    waiting = False
+    
+    def quit(self):
+        pg.quit()
+        # sys.exit()
 
 if __name__ == "__main__":
     g = Game()
 
-while g.running:
+g.show_start_screen()
+
+while True:
     g.new()
     g.run()
-
-pg.quit()
+    g.show_go_screen()
+  

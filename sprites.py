@@ -144,6 +144,7 @@ class Player(Sprite):
             # print(self.cofric)
         hits = pg.sprite.spritecollide(self, self.game.all_coins, False)
         if hits:
+            self.game.next_level('level2.txt')
             self.coins += 1
             self.game.score += 1
             self.game.pickup_snd.play()
